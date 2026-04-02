@@ -21,6 +21,10 @@ client_scripts {
     'client/catalytic.lua',
     'client/laundromat.lua',
     'client/vending.lua',
+    'client/shoplift.lua',
+    'client/tipjar.lua',
+    'client/streettheft.lua',
+    'client/pickpocket.lua',
     'client/fence.lua',
 }
 

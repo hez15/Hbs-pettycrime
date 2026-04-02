@@ -91,6 +91,54 @@ Add these items to your `ox_inventory/data/items.lua` file.
     close = true,
     description = 'A catalytic converter cut from a vehicle.',
 },
+
+['stolen_snacks'] = {
+    label = 'Stolen Snacks',
+    weight = 100,
+    stack = true,
+    close = true,
+    description = 'Snacks pocketed from a store shelf.',
+},
+
+['stolen_smokes'] = {
+    label = 'Stolen Cigarettes',
+    weight = 50,
+    stack = true,
+    close = true,
+    description = 'A pack of cigarettes lifted from a store.',
+},
+
+['stolen_drinks'] = {
+    label = 'Stolen Drinks',
+    weight = 150,
+    stack = true,
+    close = true,
+    description = 'Drinks swiped from a store cooler.',
+},
+
+['stolen_newspapers'] = {
+    label = 'Stolen Newspapers',
+    weight = 200,
+    stack = true,
+    close = true,
+    description = 'A stack of newspapers taken from a stand.',
+},
+
+['stolen_wallet'] = {
+    label = 'Stolen Wallet',
+    weight = 50,
+    stack = true,
+    close = true,
+    description = 'A wallet lifted from an unsuspecting pedestrian.',
+},
+
+['stolen_phone'] = {
+    label = 'Stolen Phone',
+    weight = 100,
+    stack = true,
+    close = true,
+    description = 'A phone pickpocketed from someone.',
+},
 ```
 
 ## Quick Copy (All Items)
@@ -106,4 +154,10 @@ Add these items to your `ox_inventory/data/items.lua` file.
 ['stolen_package'] = { label = 'Stolen Package', weight = 1000, stack = true, close = true },
 ['copper_wire'] = { label = 'Copper Wire', weight = 500, stack = true, close = true },
 ['catalytic_converter'] = { label = 'Catalytic Converter', weight = 5000, stack = true, close = true },
+['stolen_snacks'] = { label = 'Stolen Snacks', weight = 100, stack = true, close = true },
+['stolen_smokes'] = { label = 'Stolen Cigarettes', weight = 50, stack = true, close = true },
+['stolen_drinks'] = { label = 'Stolen Drinks', weight = 150, stack = true, close = true },
+['stolen_newspapers'] = { label = 'Stolen Newspapers', weight = 200, stack = true, close = true },
+['stolen_wallet'] = { label = 'Stolen Wallet', weight = 50, stack = true, close = true },
+['stolen_phone'] = { label = 'Stolen Phone', weight = 100, stack = true, close = true },
 ```

@@ -233,6 +233,184 @@ Config.Vending = {
 }
 
 -- ============================================================
+-- SHOPLIFTING
+-- ============================================================
+
+Config.Shoplift = {
+    enabled = true,
+    requiredItem = nil,             -- no tool needed
+    cooldown = 10 * 60,             -- 10 minutes
+    policeAlertChance = 35,
+    dispatchCode = '10-99',
+    dispatchMessage = 'Shoplifting Reported',
+
+    models = {
+        `prop_cs_shopping_bag`,
+        `prop_food_bs_bag_01`,
+        `prop_paper_bag_01`,
+        `prop_cs_bs_cup`,
+        `v_ret_ml_chips1`,
+    },
+
+    skillcheck = {
+        difficulty = {'easy'},
+        input = {'w', 'a', 's', 'd'},
+    },
+
+    progressBar = {
+        duration = 3000,
+        label = 'Pocketing item...',
+        animation = {dict = 'anim@stealth@env@robbing@dressers', anim = 'search_place_a_bag'},
+    },
+
+    lootTable = {
+        {item = 'stolen_snacks',  chance = 40, min = 1, max = 3},
+        {item = 'stolen_smokes',  chance = 25, min = 1, max = 2},
+        {item = 'stolen_drinks',  chance = 20, min = 1, max = 2},
+        {item = nil,              chance = 15},  -- nothing
+    },
+}
+
+-- ============================================================
+-- TIP JAR THEFT
+-- ============================================================
+
+Config.TipJar = {
+    enabled = true,
+    requiredItem = nil,
+    cooldown = 8 * 60,              -- 8 minutes
+    policeAlertChance = 20,
+    dispatchCode = '10-99',
+    dispatchMessage = 'Petty Theft - Tip Jar Stolen',
+
+    progressBar = {
+        duration = 2500,
+        label = 'Grabbing tip jar...',
+        animation = {dict = 'anim@heists@prison_heiststation@cop_reactions', anim = 'cop_b_idle'},
+    },
+
+    reward = {
+        type = 'money',
+        min = 5,
+        max = 25,
+    },
+
+    locations = {
+        vec4(  128.81,  -1281.87, 29.27,  210.0),  -- Vanilla Unicorn bar
+        vec4( -561.53,   286.72,  82.18,  175.0),  -- Bahama Mamas
+        vec4( -557.78,   281.74,  82.18,   85.0),  -- Tequi-la-la
+        vec4(  -628.17,  236.30,  81.88,  350.0),  -- Bean Machine
+        vec4(  -1192.24, -894.28, 13.98,   30.0),  -- Burger Shot
+        vec4(   544.34, -190.48,  54.48,  165.0),  -- Pizza This
+    },
+}
+
+-- ============================================================
+-- STREET THEFT (NEWSPAPER STANDS + PARKING METERS)
+-- ============================================================
+
+Config.StreetTheft = {
+    enabled = true,
+
+    newspaper = {
+        enabled = true,
+        requiredItem = nil,
+        cooldown = 12 * 60,             -- 12 minutes
+        policeAlertChance = 15,
+        dispatchCode = '10-99',
+        dispatchMessage = 'Petty Theft - Newspaper Stand',
+
+        models = {
+            `prop_news_disp_01`,
+            `prop_news_disp_02a`,
+            `prop_news_disp_02b`,
+            `prop_news_disp_02c`,
+            `prop_news_disp_02d`,
+            `prop_news_disp_02e`,
+        },
+
+        progressBar = {
+            duration = 2000,
+            label = 'Grabbing newspapers...',
+            animation = {dict = 'anim@heists@prison_heiststation@cop_reactions', anim = 'cop_b_idle'},
+        },
+
+        reward = {item = 'stolen_newspapers', min = 1, max = 3},
+    },
+
+    parkingMeter = {
+        enabled = true,
+        requiredItem = 'screwdriver',
+        consumeItem = false,
+        cooldown = 20 * 60,             -- 20 minutes
+        policeAlertChance = 30,
+        dispatchCode = '10-99',
+        dispatchMessage = 'Vandalism Reported - Parking Meter',
+
+        models = {
+            `prop_parkingmeter_01`,
+            `prop_parkingmeter_02`,
+        },
+
+        skillcheck = {
+            difficulty = {'easy'},
+            input = {'w', 'a', 's', 'd'},
+        },
+
+        progressBar = {
+            duration = 6000,
+            label = 'Prying open meter...',
+            animation = {dict = 'mini@repair', anim = 'fixing_a_player'},
+        },
+
+        reward = {
+            type = 'money',
+            min = 20,
+            max = 60,
+        },
+    },
+}
+
+-- ============================================================
+-- PICKPOCKETING NPCs
+-- ============================================================
+
+Config.Pickpocket = {
+    enabled = true,
+    requiredItem = nil,
+    cooldown = 15 * 60,             -- 15 minutes
+    policeAlertChance = 40,
+    dispatchCode = '10-99',
+    dispatchMessage = 'Pickpocket Reported',
+
+    skillcheck = {
+        difficulty = {'easy', 'medium'},
+        input = {'w', 'a', 's', 'd'},
+    },
+
+    progressBar = {
+        duration = 4000,
+        label = 'Reaching into pocket...',
+        animation = {dict = 'random@pickpocket', anim = 'pickpocket_victim'},
+    },
+
+    lootTable = {
+        {item = 'money',          chance = 35, min = 10, max = 50},
+        {item = 'stolen_wallet',  chance = 25, min = 1,  max = 1},
+        {item = 'stolen_phone',   chance = 15, min = 1,  max = 1},
+        {item = nil,              chance = 25},  -- nothing
+    },
+
+    -- Ped types to exclude from pickpocketing (cops, military, etc.)
+    excludedPedTypes = {6, 27, 29},  -- cop, swat, military
+
+    -- NPC reaction on skillcheck fail
+    failReaction = {
+        aggressiveChance = 50,  -- % chance NPC fights back (otherwise flees)
+    },
+}
+
+-- ============================================================
 -- FENCE SYSTEM
 -- ============================================================
 
@@ -258,6 +436,12 @@ Config.Fence = {
             stolen_package      = {min = 50,  max = 125},
             copper_wire         = {min = 30,  max = 60},
             catalytic_converter = {min = 150, max = 350},
+            stolen_snacks       = {min = 5,   max = 15},
+            stolen_smokes       = {min = 10,  max = 25},
+            stolen_drinks       = {min = 5,   max = 12},
+            stolen_newspapers   = {min = 3,   max = 8},
+            stolen_wallet       = {min = 30,  max = 75},
+            stolen_phone        = {min = 50,  max = 150},
         },
     },
 
