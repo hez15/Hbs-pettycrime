@@ -348,8 +348,8 @@ Config.StreetTheft = {
         dispatchMessage = 'Vandalism Reported - Parking Meter',
 
         models = {
-            `prop_parkingmeter_01`,
-            `prop_parkingmeter_02`,
+            `prop_parknmeter_01`,
+            `prop_parknmeter_02`,
         },
 
         skillcheck = {

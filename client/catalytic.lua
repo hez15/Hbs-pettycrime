@@ -57,15 +57,24 @@ CreateThread(function()
         lib.requestModel(model)
 
         local vehicle = CreateVehicle(model, loc.coords.x, loc.coords.y, loc.coords.z, loc.heading, false, true)
+        Wait(100) -- allow entity to register before ground snap
         SetVehicleOnGroundProperly(vehicle)
+        Wait(0)
+        -- Fallback: use ground Z from raycast if still floating
+        local _, groundZ = GetGroundZFor_3dCoord(loc.coords.x, loc.coords.y, loc.coords.z + 5.0, true)
+        if groundZ and groundZ > 0.0 then
+            SetEntityCoords(vehicle, loc.coords.x, loc.coords.y, groundZ, false, false, false, false)
+        end
+        SetEntityHeading(vehicle, loc.heading)
         SetEntityInvincible(vehicle, true)
         SetVehicleDoorsLocked(vehicle, 2)
         FreezeEntityPosition(vehicle, true)
         SetVehicleNumberPlateText(vehicle, 'PARKED')
         spawnedVehicles[i] = vehicle
 
+        local vehCoords = GetEntityCoords(vehicle)
         exports.ox_target:addSphereZone({
-            coords = vec3(loc.coords.x - 1.5, loc.coords.y, loc.coords.z - 0.5),
+            coords = vec3(vehCoords.x - 1.5, vehCoords.y, vehCoords.z - 0.5),
             radius = loc.radius,
             options = {
                 {
