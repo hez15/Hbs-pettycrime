@@ -17,7 +17,15 @@ local function cutCatalyticConverter(locationIdx)
         return NotifyMissingItem('Angle Grinder')
     end
 
-    -- Progress bar (long duration, crouching animation)
+    -- Steady cut minigame
+    local minigameSuccess = PlayMinigame('steadycut', {timeLimit = 15000, zoneWidth = 18, zoneSpeed = 0.35})
+
+    if not minigameSuccess then
+        lib.notify({title = 'Failed', description = 'Your hand slipped.', type = 'error', duration = 3000})
+        return
+    end
+
+    -- Progress bar (crouching animation)
     if lib.progressBar({
         duration = Config.Catalytic.progressBar.duration,
         label = Config.Catalytic.progressBar.label,

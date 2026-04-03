@@ -15,11 +15,11 @@ local function breakIntoVending(entity)
         return NotifyMissingItem('Screwdriver')
     end
 
-    -- Skillcheck
-    local success = lib.skillCheck(Config.Vending.skillcheck.difficulty, Config.Vending.skillcheck.input)
+    -- Memory hack minigame
+    local success = PlayMinigame('memoryhack', {rounds = 4, timeLimit = 20000})
 
     if not success then
-        lib.notify({title = 'Failed', description = 'You couldn\'t get it open.', type = 'error', duration = 3000})
+        lib.notify({title = 'Failed', description = 'You couldn\'t hack it.', type = 'error', duration = 3000})
         return
     end
 

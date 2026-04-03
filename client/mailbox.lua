@@ -15,8 +15,8 @@ local function robMailbox(entity)
         return NotifyMissingItem('Lockpick')
     end
 
-    -- Skillcheck
-    local success = lib.skillCheck(Config.Mailbox.skillcheck.difficulty, Config.Mailbox.skillcheck.input)
+    -- Lockpick minigame
+    local success = PlayMinigame('lockpick', {pins = 4, tolerance = 15, timeLimit = 12000})
 
     if not success then
         if Config.Mailbox.consumeOnFail then

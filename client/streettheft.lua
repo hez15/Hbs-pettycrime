@@ -73,8 +73,8 @@ if Config.StreetTheft.parkingMeter.enabled then
             return NotifyMissingItem('Screwdriver')
         end
 
-        -- Skillcheck
-        local success = lib.skillCheck(cfg.skillcheck.difficulty, cfg.skillcheck.input)
+        -- Unscrew minigame
+        local success = PlayMinigame('unscrew', {totalPresses = 16, timeLimit = 12000})
 
         if not success then
             lib.notify({title = 'Failed', description = 'You couldn\'t get it open.', type = 'error', duration = 3000})

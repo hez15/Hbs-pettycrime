@@ -11,7 +11,15 @@ local function stealTipJar(locationIdx)
         return NotifyCooldown(GetCooldownRemaining(locationId))
     end
 
-    -- Progress bar (no skillcheck - grab and go)
+    -- Quick snatch minigame
+    local success = PlayMinigame('quicksnatch', {timeLimit = 4000, speed = 3, tolerance = 25})
+
+    if not success then
+        lib.notify({title = 'Failed', description = 'You missed your chance.', type = 'error', duration = 3000})
+        return
+    end
+
+    -- Progress bar
     if lib.progressBar({
         duration = Config.TipJar.progressBar.duration,
         label = Config.TipJar.progressBar.label,

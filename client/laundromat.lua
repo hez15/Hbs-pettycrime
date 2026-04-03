@@ -15,11 +15,11 @@ local function robCoinMachine(locationIdx)
         return NotifyMissingItem('Screwdriver')
     end
 
-    -- Skillcheck
-    local success = lib.skillCheck(Config.Laundromat.skillcheck.difficulty, Config.Laundromat.skillcheck.input)
+    -- Tumbler crack minigame
+    local success = PlayMinigame('tumbler', {digits = 3, timeLimit = 15000})
 
     if not success then
-        lib.notify({title = 'Failed', description = 'You couldn\'t pry it open.', type = 'error', duration = 3000})
+        lib.notify({title = 'Failed', description = 'You couldn\'t crack the lock.', type = 'error', duration = 3000})
         return
     end
 

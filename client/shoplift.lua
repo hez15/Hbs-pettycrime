@@ -11,8 +11,8 @@ local function shopliftItem(entity)
         return NotifyCooldown(GetCooldownRemaining(entityId))
     end
 
-    -- Skillcheck
-    local success = lib.skillCheck(Config.Shoplift.skillcheck.difficulty, Config.Shoplift.skillcheck.input)
+    -- Timing bar minigame
+    local success = PlayMinigame('timingbar', {rounds = 3, speed = 1.5, timeLimit = 10000})
 
     if not success then
         lib.notify({title = 'Failed', description = 'You fumbled and put it back.', type = 'error', duration = 3000})

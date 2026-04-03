@@ -15,7 +15,15 @@ local function stripCopper(entity)
         return NotifyMissingItem('Wire Cutters')
     end
 
-    -- Progress bar (no skillcheck, just takes time)
+    -- Wire cut minigame
+    local success = PlayMinigame('wirecut', {wires = 4, timeLimit = 10000})
+
+    if not success then
+        lib.notify({title = 'Failed', description = 'You cut the wrong wire.', type = 'error', duration = 3000})
+        return
+    end
+
+    -- Progress bar
     if lib.progressBar({
         duration = Config.Copper.progressBar.duration,
         label = Config.Copper.progressBar.label,

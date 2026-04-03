@@ -1,0 +1,736 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HBS Petty Crime Minigames</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { background: transparent; overflow: hidden; font-family: 'Segoe UI', Tahoma, sans-serif; user-select: none; }
+#game-container { display: none; position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; z-index: 9999; display: flex; align-items: center; justify-content: center; }
+#game-overlay { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); }
+#game-box { position: relative; z-index: 1; background: #1a1a2e; border: 2px solid #e94560; border-radius: 12px; padding: 24px; min-width: 360px; max-width: 500px; color: #eee; box-shadow: 0 0 40px rgba(233,69,96,0.3); }
+#game-title { text-align: center; font-size: 18px; font-weight: 700; color: #e94560; margin-bottom: 16px; text-transform: uppercase; letter-spacing: 2px; }
+#game-timer { text-align: center; font-size: 14px; color: #aaa; margin-bottom: 12px; }
+#game-area { min-height: 150px; display: flex; align-items: center; justify-content: center; flex-direction: column; }
+#game-hint { text-align: center; font-size: 13px; color: #888; margin-top: 12px; }
+.hidden { display: none !important; }
+
+/* ========== LOCKPICK ========== */
+.lockpick-pins { display: flex; gap: 16px; justify-content: center; align-items: flex-end; height: 160px; }
+.lockpick-pin { width: 36px; background: #16213e; border: 2px solid #0f3460; border-radius: 4px; height: 140px; position: relative; cursor: pointer; }
+.lockpick-pin .pin-slider { position: absolute; bottom: 0; left: 0; width: 100%; height: 30px; background: #e94560; border-radius: 2px; transition: bottom 0.1s; }
+.lockpick-pin .pin-target { position: absolute; left: -2px; width: calc(100% + 4px); height: 20px; background: rgba(0,230,118,0.25); border: 1px dashed #00e676; border-radius: 2px; }
+.lockpick-pin.locked .pin-slider { background: #00e676; }
+.lockpick-pin.active { border-color: #e94560; }
+
+/* ========== WIRE CUT ========== */
+.wirecut-wires { display: flex; flex-direction: column; gap: 10px; width: 100%; }
+.wirecut-wire { display: flex; align-items: center; padding: 10px 16px; border-radius: 8px; cursor: pointer; transition: all 0.2s; border: 2px solid transparent; }
+.wirecut-wire:hover { border-color: #fff; transform: scale(1.02); }
+.wirecut-wire.cut { opacity: 0.3; text-decoration: line-through; pointer-events: none; }
+.wirecut-wire .wire-line { flex: 1; height: 4px; border-radius: 2px; margin: 0 12px; }
+.wirecut-wire .wire-label { font-size: 14px; font-weight: 600; min-width: 60px; }
+.wirecut-order { text-align: center; font-size: 14px; color: #aaa; margin-bottom: 10px; }
+
+/* ========== QUICK GRAB ========== */
+.quickgrab-keys { display: flex; gap: 12px; justify-content: center; margin-bottom: 16px; }
+.quickgrab-key { width: 56px; height: 56px; background: #16213e; border: 2px solid #0f3460; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 24px; font-weight: 700; transition: all 0.15s; }
+.quickgrab-key.active { background: #e94560; border-color: #e94560; color: #fff; transform: scale(1.15); }
+.quickgrab-key.success { background: #00e676; border-color: #00e676; }
+.quickgrab-key.fail { background: #f44336; border-color: #f44336; }
+.quickgrab-progress { width: 100%; height: 6px; background: #16213e; border-radius: 3px; overflow: hidden; }
+.quickgrab-progress-bar { height: 100%; background: #e94560; transition: width 0.05s linear; }
+
+/* ========== STEADY CUT ========== */
+.steadycut-container { width: 100%; height: 120px; position: relative; background: #16213e; border-radius: 8px; overflow: hidden; }
+.steadycut-zone { position: absolute; top: 0; height: 100%; background: rgba(0,230,118,0.2); border-left: 2px solid #00e676; border-right: 2px solid #00e676; }
+.steadycut-cursor { position: absolute; top: 0; width: 4px; height: 100%; background: #e94560; box-shadow: 0 0 10px #e94560; transition: left 0.05s; }
+.steadycut-progress { width: 100%; height: 8px; background: #16213e; border-radius: 4px; margin-top: 12px; overflow: hidden; }
+.steadycut-progress-bar { height: 100%; background: linear-gradient(90deg, #e94560, #00e676); transition: width 0.1s; border-radius: 4px; }
+
+/* ========== TUMBLER ========== */
+.tumbler-dial { width: 180px; height: 180px; border-radius: 50%; background: #16213e; border: 4px solid #0f3460; position: relative; margin: 0 auto; }
+.tumbler-notch { position: absolute; top: 8px; left: 50%; width: 4px; height: 20px; background: #e94560; transform-origin: 50% 82px; border-radius: 2px; }
+.tumbler-marker { position: absolute; top: -4px; left: 50%; width: 3px; height: 16px; background: #00e676; transform: translateX(-50%); }
+.tumbler-display { text-align: center; font-size: 28px; font-weight: 700; font-family: 'Courier New', monospace; color: #e94560; margin-top: 16px; letter-spacing: 4px; }
+.tumbler-combo { display: flex; gap: 8px; justify-content: center; margin-top: 8px; }
+.tumbler-combo span { width: 32px; height: 32px; background: #16213e; border: 2px solid #0f3460; border-radius: 4px; display: flex; align-items: center; justify-content: center; font-size: 16px; font-weight: 700; }
+.tumbler-combo span.found { border-color: #00e676; color: #00e676; }
+
+/* ========== MEMORY HACK ========== */
+.memory-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; max-width: 280px; margin: 0 auto; }
+.memory-cell { width: 80px; height: 80px; background: #16213e; border: 2px solid #0f3460; border-radius: 8px; cursor: pointer; transition: all 0.2s; display: flex; align-items: center; justify-content: center; font-size: 24px; }
+.memory-cell.flash { background: #e94560; border-color: #e94560; }
+.memory-cell.success { background: #00e676; border-color: #00e676; }
+.memory-cell.fail { background: #f44336; border-color: #f44336; }
+.memory-cell:hover { border-color: #e94560; }
+.memory-round { text-align: center; font-size: 14px; color: #aaa; margin-bottom: 10px; }
+
+/* ========== TIMING BAR ========== */
+.timingbar-track { width: 100%; height: 40px; background: #16213e; border-radius: 8px; position: relative; overflow: hidden; }
+.timingbar-zone { position: absolute; top: 0; height: 100%; background: rgba(0,230,118,0.3); border-left: 2px solid #00e676; border-right: 2px solid #00e676; }
+.timingbar-needle { position: absolute; top: -4px; width: 4px; height: 48px; background: #e94560; box-shadow: 0 0 8px #e94560; border-radius: 2px; }
+.timingbar-instruction { text-align: center; font-size: 16px; margin-top: 16px; color: #aaa; }
+.timingbar-round { text-align: center; font-size: 13px; color: #666; margin-bottom: 8px; }
+
+/* ========== QUICK SNATCH ========== */
+.snatch-circle { width: 200px; height: 200px; border-radius: 50%; border: 4px solid #0f3460; position: relative; margin: 0 auto; }
+.snatch-target { position: absolute; width: 30px; height: 30px; background: rgba(0,230,118,0.4); border: 2px solid #00e676; border-radius: 50%; top: 50%; left: 50%; transform: translate(-50%, -50%); }
+.snatch-indicator { position: absolute; width: 16px; height: 16px; background: #e94560; border-radius: 50%; box-shadow: 0 0 12px #e94560; }
+.snatch-instruction { text-align: center; font-size: 16px; margin-top: 16px; color: #aaa; }
+
+/* ========== UNSCREW ========== */
+.unscrew-display { text-align: center; }
+.unscrew-bolt { width: 120px; height: 120px; border-radius: 50%; background: #2a2a4a; border: 4px solid #555; margin: 0 auto; display: flex; align-items: center; justify-content: center; font-size: 40px; transition: transform 0.1s; }
+.unscrew-sequence { display: flex; gap: 8px; justify-content: center; margin-top: 16px; }
+.unscrew-key { width: 44px; height: 44px; background: #16213e; border: 2px solid #0f3460; border-radius: 6px; display: flex; align-items: center; justify-content: center; font-size: 18px; font-weight: 700; }
+.unscrew-key.next { border-color: #e94560; color: #e94560; }
+.unscrew-key.done { border-color: #00e676; color: #00e676; }
+.unscrew-progress { width: 100%; height: 8px; background: #16213e; border-radius: 4px; margin-top: 12px; overflow: hidden; }
+.unscrew-progress-bar { height: 100%; background: #00e676; transition: width 0.15s; border-radius: 4px; }
+
+/* ========== POCKET SEARCH ========== */
+.pocket-silhouette { width: 200px; height: 280px; position: relative; margin: 0 auto; background: #16213e; border-radius: 20px 20px 8px 8px; border: 2px solid #0f3460; }
+.pocket-zone { position: absolute; width: 50px; height: 40px; border: 2px dashed #555; border-radius: 6px; cursor: pointer; transition: all 0.2s; display: flex; align-items: center; justify-content: center; font-size: 12px; color: #666; }
+.pocket-zone:hover { border-color: #e94560; background: rgba(233,69,96,0.15); }
+.pocket-zone.target { animation: pocket-glow 1.5s ease-in-out infinite; }
+.pocket-zone.correct { border-color: #00e676; background: rgba(0,230,118,0.2); }
+.pocket-zone.wrong { border-color: #f44336; background: rgba(244,67,54,0.2); }
+@keyframes pocket-glow { 0%,100% { box-shadow: none; } 50% { box-shadow: 0 0 8px rgba(233,69,96,0.3); } }
+.pocket-round { text-align: center; font-size: 13px; color: #aaa; margin-bottom: 10px; }
+</style>
+</head>
+<body>
+<div id="game-container" class="hidden">
+    <div id="game-overlay"></div>
+    <div id="game-box">
+        <div id="game-title"></div>
+        <div id="game-timer"></div>
+        <div id="game-area"></div>
+        <div id="game-hint"></div>
+    </div>
+</div>
+
+<script>
+(function() {
+    let currentGame = null;
+    let gameTimer = null;
+    let gameActive = false;
+
+    function show() { document.getElementById('game-container').classList.remove('hidden'); }
+    function hide() { document.getElementById('game-container').classList.add('hidden'); cleanup(); }
+    function cleanup() { gameActive = false; if (gameTimer) clearInterval(gameTimer); gameTimer = null; currentGame = null; document.removeEventListener('keydown', handleKeydown); }
+    function finish(success) { gameActive = false; setTimeout(() => { hide(); fetch(`https://${GetParentResourceName()}/minigameResult`, { method: 'POST', body: JSON.stringify({ success: success }) }); }, success ? 400 : 600); }
+
+    const $title = () => document.getElementById('game-title');
+    const $timer = () => document.getElementById('game-timer');
+    const $area = () => document.getElementById('game-area');
+    const $hint = () => document.getElementById('game-hint');
+
+    let keyHandler = null;
+    function handleKeydown(e) {
+        if (e.key === 'Escape') { finish(false); return; }
+        if (keyHandler) keyHandler(e);
+    }
+
+    // ================================================================
+    // LOCKPICK (Mailbox) - Set pins to correct height
+    // ================================================================
+    function startLockpick(config) {
+        const numPins = config.pins || 4;
+        const tolerance = config.tolerance || 15;
+        const timeLimit = config.timeLimit || 12000;
+        const targets = [];
+        const positions = [];
+        const locked = [];
+
+        for (let i = 0; i < numPins; i++) {
+            targets.push(20 + Math.random() * 60);
+            positions.push(0);
+            locked.push(false);
+        }
+
+        let activePin = 0;
+        let elapsed = 0;
+
+        $title().textContent = 'LOCKPICK';
+        $hint().textContent = 'A/D to select pin • W/S to move • SPACE to set';
+
+        function render() {
+            let html = '<div class="lockpick-pins">';
+            for (let i = 0; i < numPins; i++) {
+                const cls = locked[i] ? 'locked' : (i === activePin ? 'active' : '');
+                html += `<div class="lockpick-pin ${cls}">
+                    <div class="pin-target" style="bottom:${targets[i]}%"></div>
+                    <div class="pin-slider" style="bottom:${positions[i]}%"></div>
+                </div>`;
+            }
+            html += '</div>';
+            $area().innerHTML = html;
+        }
+
+        render();
+        startTimer(timeLimit);
+
+        keyHandler = (e) => {
+            if (!gameActive) return;
+            const key = e.key.toLowerCase();
+            if (key === 'w' || key === 'arrowup') { if (!locked[activePin]) positions[activePin] = Math.min(80, positions[activePin] + 3); }
+            else if (key === 's' || key === 'arrowdown') { if (!locked[activePin]) positions[activePin] = Math.max(0, positions[activePin] - 3); }
+            else if (key === 'a' || key === 'arrowleft') { activePin = Math.max(0, activePin - 1); }
+            else if (key === 'd' || key === 'arrowright') { activePin = Math.min(numPins - 1, activePin + 1); }
+            else if (key === ' ') {
+                if (!locked[activePin]) {
+                    if (Math.abs(positions[activePin] - targets[activePin]) <= tolerance) {
+                        locked[activePin] = true;
+                        if (locked.every(l => l)) { finish(true); return; }
+                    } else {
+                        positions[activePin] = 0; // reset on wrong
+                    }
+                }
+            }
+            render();
+        };
+    }
+
+    // ================================================================
+    // WIRE CUT (Copper) - Cut wires in correct order
+    // ================================================================
+    function startWireCut(config) {
+        const colors = ['#e94560', '#4ecdc4', '#ffe66d', '#a8e6cf', '#ff6b6b'];
+        const names = ['Red', 'Teal', 'Yellow', 'Green', 'Pink'];
+        const numWires = config.wires || 4;
+        const timeLimit = config.timeLimit || 10000;
+
+        const indices = [];
+        for (let i = 0; i < numWires; i++) indices.push(i);
+        const order = [...indices].sort(() => Math.random() - 0.5);
+        const cutOrder = [...order];
+        let nextCut = 0;
+        const cutWires = new Set();
+
+        $title().textContent = 'WIRE CUT';
+        $hint().textContent = 'Cut wires in the correct order';
+
+        function render() {
+            let html = `<div class="wirecut-order">Order: ${cutOrder.map((idx, i) => `<span style="color:${colors[idx]};${i < nextCut ? 'text-decoration:line-through;opacity:0.4' : ''}">${names[idx]}</span>`).join(' → ')}</div>`;
+            html += '<div class="wirecut-wires">';
+            for (let i = 0; i < numWires; i++) {
+                const cut = cutWires.has(i);
+                html += `<div class="wirecut-wire ${cut ? 'cut' : ''}" data-wire="${i}">
+                    <span class="wire-label" style="color:${colors[i]}">${names[i]}</span>
+                    <div class="wire-line" style="background:${colors[i]}"></div>
+                    <span class="wire-label" style="color:${colors[i]}">${cut ? '✂' : '━━'}</span>
+                </div>`;
+            }
+            html += '</div>';
+            $area().innerHTML = html;
+
+            document.querySelectorAll('.wirecut-wire:not(.cut)').forEach(el => {
+                el.addEventListener('click', () => {
+                    const idx = parseInt(el.dataset.wire);
+                    if (idx === cutOrder[nextCut]) {
+                        cutWires.add(idx);
+                        nextCut++;
+                        if (nextCut >= numWires) { finish(true); return; }
+                    } else {
+                        finish(false); return;
+                    }
+                    render();
+                });
+            });
+        }
+
+        render();
+        startTimer(timeLimit);
+        keyHandler = null;
+    }
+
+    // ================================================================
+    // QUICK GRAB (Porch) - Press matching keys rapidly
+    // ================================================================
+    function startQuickGrab(config) {
+        const keys = ['W', 'A', 'S', 'D'];
+        const seqLen = config.sequenceLength || 8;
+        const timeLimit = config.timeLimit || 6000;
+        const sequence = [];
+        for (let i = 0; i < seqLen; i++) sequence.push(keys[Math.floor(Math.random() * 4)]);
+
+        let current = 0;
+        let startTime = Date.now();
+
+        $title().textContent = 'QUICK GRAB';
+        $hint().textContent = 'Press the highlighted keys fast!';
+
+        function render() {
+            const elapsed = Date.now() - startTime;
+            const pct = Math.max(0, 100 - (elapsed / timeLimit) * 100);
+            let html = '<div class="quickgrab-keys">';
+            for (let i = current; i < Math.min(current + 4, seqLen); i++) {
+                const cls = i === current ? 'active' : '';
+                html += `<div class="quickgrab-key ${cls}">${sequence[i]}</div>`;
+            }
+            html += '</div>';
+            html += `<div class="quickgrab-progress"><div class="quickgrab-progress-bar" style="width:${pct}%"></div></div>`;
+            $area().innerHTML = html;
+        }
+
+        render();
+        const renderInterval = setInterval(() => { if (gameActive) render(); else clearInterval(renderInterval); }, 50);
+        startTimer(timeLimit);
+
+        keyHandler = (e) => {
+            if (!gameActive) return;
+            if (e.key.toUpperCase() === sequence[current]) {
+                current++;
+                if (current >= seqLen) { clearInterval(renderInterval); finish(true); return; }
+            } else {
+                clearInterval(renderInterval);
+                finish(false); return;
+            }
+            render();
+        };
+    }
+
+    // ================================================================
+    // STEADY CUT (Catalytic) - Keep cursor in zone
+    // ================================================================
+    function startSteadyCut(config) {
+        const timeLimit = config.timeLimit || 15000;
+        const zoneWidth = config.zoneWidth || 20;
+        let zonePos = 40;
+        let zoneDir = 1;
+        let zoneSpeed = config.zoneSpeed || 0.3;
+        let cursorPos = 50;
+        let progress = 0;
+
+        $title().textContent = 'STEADY CUT';
+        $hint().textContent = 'A/D to move cursor • Keep it in the green zone';
+
+        function render() {
+            $area().innerHTML = `
+                <div class="steadycut-container">
+                    <div class="steadycut-zone" style="left:${zonePos}%;width:${zoneWidth}%"></div>
+                    <div class="steadycut-cursor" style="left:${cursorPos}%"></div>
+                </div>
+                <div class="steadycut-progress"><div class="steadycut-progress-bar" style="width:${progress}%"></div></div>`;
+        }
+
+        const loop = setInterval(() => {
+            if (!gameActive) { clearInterval(loop); return; }
+            zonePos += zoneDir * zoneSpeed;
+            if (zonePos <= 5 || zonePos + zoneWidth >= 95) zoneDir *= -1;
+
+            const inZone = cursorPos >= zonePos && cursorPos <= zonePos + zoneWidth;
+            if (inZone) {
+                progress += 0.5;
+                if (progress >= 100) { clearInterval(loop); finish(true); return; }
+            } else {
+                progress = Math.max(0, progress - 0.3);
+            }
+            render();
+        }, 30);
+
+        render();
+        startTimer(timeLimit);
+
+        keyHandler = (e) => {
+            if (!gameActive) return;
+            if (e.key.toLowerCase() === 'a' || e.key === 'ArrowLeft') cursorPos = Math.max(2, cursorPos - 2);
+            else if (e.key.toLowerCase() === 'd' || e.key === 'ArrowRight') cursorPos = Math.min(98, cursorPos + 2);
+        };
+    }
+
+    // ================================================================
+    // TUMBLER (Laundromat) - Dial combination
+    // ================================================================
+    function startTumbler(config) {
+        const numDigits = config.digits || 3;
+        const timeLimit = config.timeLimit || 15000;
+        const combo = [];
+        for (let i = 0; i < numDigits; i++) combo.push(Math.floor(Math.random() * 100));
+
+        let currentDigit = 0;
+        let dialValue = 0;
+        let rotation = 0;
+        const found = [];
+
+        $title().textContent = 'CRACK THE LOCK';
+        $hint().textContent = 'A/D to rotate dial • SPACE to set number';
+
+        function render() {
+            let comboHtml = '<div class="tumbler-combo">';
+            for (let i = 0; i < numDigits; i++) {
+                const f = i < found.length;
+                comboHtml += `<span class="${f ? 'found' : ''}">${f ? found[i] : '?'}</span>`;
+            }
+            comboHtml += '</div>';
+
+            $area().innerHTML = `
+                <div class="tumbler-dial">
+                    <div class="tumbler-marker"></div>
+                    <div class="tumbler-notch" style="transform: rotate(${rotation}deg)"></div>
+                </div>
+                <div class="tumbler-display">${String(dialValue).padStart(2, '0')}</div>
+                ${comboHtml}`;
+        }
+
+        render();
+        startTimer(timeLimit);
+
+        keyHandler = (e) => {
+            if (!gameActive) return;
+            const key = e.key.toLowerCase();
+            if (key === 'a' || key === 'arrowleft') { dialValue = (dialValue - 1 + 100) % 100; rotation -= 3.6; }
+            else if (key === 'd' || key === 'arrowright') { dialValue = (dialValue + 1) % 100; rotation += 3.6; }
+            else if (key === ' ') {
+                if (Math.abs(dialValue - combo[currentDigit]) <= 2) {
+                    found.push(combo[currentDigit]);
+                    currentDigit++;
+                    if (currentDigit >= numDigits) { finish(true); return; }
+                } else {
+                    finish(false); return;
+                }
+            }
+            render();
+        };
+    }
+
+    // ================================================================
+    // MEMORY HACK (Vending) - Simon says pattern
+    // ================================================================
+    function startMemoryHack(config) {
+        const gridSize = 9;
+        const rounds = config.rounds || 4;
+        const timeLimit = config.timeLimit || 20000;
+        let sequence = [];
+        let playerSeq = [];
+        let currentRound = 1;
+        let accepting = false;
+
+        $title().textContent = 'MEMORY HACK';
+
+        function render() {
+            $area().innerHTML = `
+                <div class="memory-round">Round ${currentRound} / ${rounds}</div>
+                <div class="memory-grid">${Array.from({length: gridSize}, (_, i) =>
+                    `<div class="memory-cell" data-idx="${i}">${i + 1}</div>`
+                ).join('')}</div>`;
+
+            if (accepting) {
+                document.querySelectorAll('.memory-cell').forEach(el => {
+                    el.addEventListener('click', () => {
+                        if (!accepting || !gameActive) return;
+                        const idx = parseInt(el.dataset.idx);
+                        playerSeq.push(idx);
+                        const pos = playerSeq.length - 1;
+                        if (idx === sequence[pos]) {
+                            el.classList.add('success');
+                            if (playerSeq.length === sequence.length) {
+                                accepting = false;
+                                currentRound++;
+                                if (currentRound > rounds) { finish(true); return; }
+                                setTimeout(() => playRound(), 500);
+                            }
+                        } else {
+                            el.classList.add('fail');
+                            finish(false);
+                        }
+                    });
+                });
+            }
+        }
+
+        function flashCell(idx) {
+            return new Promise(resolve => {
+                render();
+                const cell = document.querySelectorAll('.memory-cell')[idx];
+                if (cell) cell.classList.add('flash');
+                setTimeout(() => { if (cell) cell.classList.remove('flash'); resolve(); }, 400);
+            });
+        }
+
+        async function playRound() {
+            accepting = false;
+            sequence.push(Math.floor(Math.random() * gridSize));
+            playerSeq = [];
+            $hint().textContent = 'Watch the pattern...';
+            render();
+            await new Promise(r => setTimeout(r, 500));
+            for (const idx of sequence) {
+                await flashCell(idx);
+                await new Promise(r => setTimeout(r, 200));
+            }
+            accepting = true;
+            $hint().textContent = 'Repeat the pattern!';
+            render();
+        }
+
+        startTimer(timeLimit);
+        playRound();
+        keyHandler = null;
+    }
+
+    // ================================================================
+    // TIMING BAR (Shoplifting) - Hit the green zone
+    // ================================================================
+    function startTimingBar(config) {
+        const rounds = config.rounds || 3;
+        const timeLimit = config.timeLimit || 10000;
+        let currentRound = 0;
+        let needlePos = 0;
+        let needleDir = 1;
+        let needleSpeed = config.speed || 1.5;
+        let zoneStart, zoneWidth;
+
+        $title().textContent = 'TIMING';
+        $hint().textContent = 'Press SPACE when the needle is in the green zone';
+
+        function newRound() {
+            currentRound++;
+            zoneWidth = Math.max(10, 25 - currentRound * 4);
+            zoneStart = 15 + Math.random() * (70 - zoneWidth);
+            needlePos = 0;
+            needleDir = 1;
+            needleSpeed += 0.3;
+        }
+
+        newRound();
+
+        function render() {
+            $area().innerHTML = `
+                <div class="timingbar-round">Round ${currentRound} / ${rounds}</div>
+                <div class="timingbar-track">
+                    <div class="timingbar-zone" style="left:${zoneStart}%;width:${zoneWidth}%"></div>
+                    <div class="timingbar-needle" style="left:${needlePos}%"></div>
+                </div>
+                <div class="timingbar-instruction">SPACE</div>`;
+        }
+
+        const loop = setInterval(() => {
+            if (!gameActive) { clearInterval(loop); return; }
+            needlePos += needleDir * needleSpeed;
+            if (needlePos >= 98 || needlePos <= 2) needleDir *= -1;
+            render();
+        }, 20);
+
+        startTimer(timeLimit);
+        render();
+
+        keyHandler = (e) => {
+            if (!gameActive) return;
+            if (e.key === ' ') {
+                if (needlePos >= zoneStart && needlePos <= zoneStart + zoneWidth) {
+                    if (currentRound >= rounds) { clearInterval(loop); finish(true); return; }
+                    newRound();
+                } else {
+                    clearInterval(loop);
+                    finish(false);
+                }
+            }
+        };
+    }
+
+    // ================================================================
+    // QUICK SNATCH (Tip Jar) - Press at right moment
+    // ================================================================
+    function startQuickSnatch(config) {
+        const timeLimit = config.timeLimit || 5000;
+        let angle = 0;
+        const speed = config.speed || 3;
+        const targetAngle = Math.random() * 360;
+        const tolerance = config.tolerance || 25;
+
+        $title().textContent = 'QUICK SNATCH';
+        $hint().textContent = 'Press SPACE when the dot crosses the target!';
+
+        function render() {
+            const rad = (angle * Math.PI) / 180;
+            const tRad = (targetAngle * Math.PI) / 180;
+            const r = 85;
+            const ix = 100 + Math.cos(rad) * r - 8;
+            const iy = 100 + Math.sin(rad) * r - 8;
+            const tx = 100 + Math.cos(tRad) * r - 15;
+            const ty = 100 + Math.sin(tRad) * r - 15;
+
+            $area().innerHTML = `
+                <div class="snatch-circle">
+                    <div class="snatch-target" style="left:${tx}px;top:${ty}px;transform:none"></div>
+                    <div class="snatch-indicator" style="left:${ix}px;top:${iy}px"></div>
+                </div>
+                <div class="snatch-instruction">SPACE</div>`;
+        }
+
+        const loop = setInterval(() => {
+            if (!gameActive) { clearInterval(loop); return; }
+            angle = (angle + speed) % 360;
+            render();
+        }, 20);
+
+        startTimer(timeLimit);
+        render();
+
+        keyHandler = (e) => {
+            if (!gameActive) return;
+            if (e.key === ' ') {
+                clearInterval(loop);
+                let diff = Math.abs(angle - targetAngle);
+                if (diff > 180) diff = 360 - diff;
+                if (diff <= tolerance) finish(true);
+                else finish(false);
+            }
+        };
+    }
+
+    // ================================================================
+    // UNSCREW (Parking Meter) - Circular key rotation
+    // ================================================================
+    function startUnscrew(config) {
+        const pattern = ['W', 'D', 'S', 'A'];
+        const totalPresses = config.totalPresses || 16;
+        const timeLimit = config.timeLimit || 12000;
+        let current = 0;
+        let progress = 0;
+        let rotation = 0;
+
+        $title().textContent = 'UNSCREW';
+        $hint().textContent = 'Press the keys in rotation to unscrew';
+
+        function render() {
+            const nextKeys = [];
+            for (let i = 0; i < 4; i++) {
+                nextKeys.push({ key: pattern[(current + i) % 4], done: false, next: i === 0 });
+            }
+            $area().innerHTML = `
+                <div class="unscrew-display">
+                    <div class="unscrew-bolt" style="transform:rotate(${rotation}deg)">🔩</div>
+                    <div class="unscrew-sequence">${nextKeys.map(k =>
+                        `<div class="unscrew-key ${k.next ? 'next' : ''}">${k.key}</div>`
+                    ).join('')}</div>
+                    <div class="unscrew-progress"><div class="unscrew-progress-bar" style="width:${progress}%"></div></div>
+                </div>`;
+        }
+
+        render();
+        startTimer(timeLimit);
+
+        keyHandler = (e) => {
+            if (!gameActive) return;
+            const key = e.key.toUpperCase();
+            if (key === pattern[current % 4]) {
+                current++;
+                progress = (current / totalPresses) * 100;
+                rotation += 22.5;
+                if (current >= totalPresses) { finish(true); return; }
+            } else {
+                finish(false); return;
+            }
+            render();
+        };
+    }
+
+    // ================================================================
+    // POCKET SEARCH (Pickpocket) - Click correct moving zones
+    // ================================================================
+    function startPocketSearch(config) {
+        const rounds = config.rounds || 3;
+        const timeLimit = config.timeLimit || 10000;
+        let currentRound = 0;
+        let targetZone = -1;
+
+        const pockets = [
+            { label: 'Front L', left: 20, top: 55 },
+            { label: 'Front R', left: 130, top: 55 },
+            { label: 'Back', left: 75, top: 65 },
+            { label: 'Jacket L', left: 15, top: 25 },
+            { label: 'Jacket R', left: 135, top: 25 },
+            { label: 'Inner', left: 75, top: 30 },
+        ];
+
+        $title().textContent = 'POCKET SEARCH';
+
+        function newRound() {
+            currentRound++;
+            targetZone = Math.floor(Math.random() * pockets.length);
+            $hint().textContent = `Find the ${pockets[targetZone].label} pocket!`;
+        }
+
+        function render() {
+            let html = `<div class="pocket-round">Round ${currentRound} / ${rounds}</div>`;
+            html += '<div class="pocket-silhouette">';
+            pockets.forEach((p, i) => {
+                html += `<div class="pocket-zone" data-idx="${i}" style="left:${p.left}px;top:${p.top}px">${p.label}</div>`;
+            });
+            html += '</div>';
+            $area().innerHTML = html;
+
+            document.querySelectorAll('.pocket-zone').forEach(el => {
+                el.addEventListener('click', () => {
+                    if (!gameActive) return;
+                    const idx = parseInt(el.dataset.idx);
+                    if (idx === targetZone) {
+                        el.classList.add('correct');
+                        if (currentRound >= rounds) { finish(true); return; }
+                        setTimeout(() => { newRound(); render(); }, 300);
+                    } else {
+                        el.classList.add('wrong');
+                        finish(false);
+                    }
+                });
+            });
+        }
+
+        newRound();
+        render();
+        startTimer(timeLimit);
+        keyHandler = null;
+    }
+
+    // ================================================================
+    // TIMER UTILITY
+    // ================================================================
+    function startTimer(ms) {
+        const start = Date.now();
+        gameActive = true;
+        gameTimer = setInterval(() => {
+            const remaining = Math.max(0, ms - (Date.now() - start));
+            $timer().textContent = `${(remaining / 1000).toFixed(1)}s`;
+            if (remaining <= 0) { clearInterval(gameTimer); finish(false); }
+        }, 100);
+    }
+
+    // ================================================================
+    // GAME LAUNCHER
+    // ================================================================
+    const GAMES = {
+        lockpick: startLockpick,
+        wirecut: startWireCut,
+        quickgrab: startQuickGrab,
+        steadycut: startSteadyCut,
+        tumbler: startTumbler,
+        memoryhack: startMemoryHack,
+        timingbar: startTimingBar,
+        quicksnatch: startQuickSnatch,
+        unscrew: startUnscrew,
+        pocketsearch: startPocketSearch,
+    };
+
+    window.addEventListener('message', (event) => {
+        const data = event.data;
+        if (data.action === 'startMinigame') {
+            cleanup();
+            const gameFn = GAMES[data.game];
+            if (!gameFn) { fetch(`https://${GetParentResourceName()}/minigameResult`, { method: 'POST', body: JSON.stringify({ success: false }) }); return; }
+            currentGame = data.game;
+            show();
+            document.addEventListener('keydown', handleKeydown);
+            gameFn(data.config || {});
+        } else if (data.action === 'closeMinigame') {
+            hide();
+        }
+    });
+})();
+</script>
+</body>
+</html>

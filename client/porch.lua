@@ -13,6 +13,14 @@ local function stealPackage(locationIdx)
         return NotifyCooldown(GetCooldownRemaining(locationId))
     end
 
+    -- Quick grab minigame
+    local success = PlayMinigame('quickgrab', {sequenceLength = 6, timeLimit = 5000})
+
+    if not success then
+        lib.notify({title = 'Failed', description = 'You fumbled the grab.', type = 'error', duration = 3000})
+        return
+    end
+
     -- Progress bar
     if lib.progressBar({
         duration = Config.Porch.progressBar.duration,

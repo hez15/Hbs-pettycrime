@@ -53,8 +53,8 @@ local function pickpocketNpc(data)
         return NotifyCooldown(GetCooldownRemaining(entityId))
     end
 
-    -- Skillcheck - fail triggers NPC reaction
-    local success = lib.skillCheck(Config.Pickpocket.skillcheck.difficulty, Config.Pickpocket.skillcheck.input)
+    -- Pocket search minigame - fail triggers NPC reaction
+    local success = PlayMinigame('pocketsearch', {rounds = 3, timeLimit = 10000})
 
     if not success then
         triggerNpcReaction(ped)
