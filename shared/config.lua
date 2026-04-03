@@ -260,7 +260,7 @@ Config.Shoplift = {
     progressBar = {
         duration = 3000,
         label = 'Pocketing item...',
-        animation = {dict = 'anim@stealth@env@robbing@dressers', anim = 'search_place_a_bag'},
+        animation = {dict = 'mp_common', anim = 'givetake1_a'},
     },
 
     lootTable = {
@@ -395,7 +395,7 @@ Config.Pickpocket = {
     progressBar = {
         duration = 4000,
         label = 'Reaching into pocket...',
-        animation = {dict = 'random@pickpocket', anim = 'pickpocket_victim'},
+        animation = {dict = 'mp_common', anim = 'givetake1_a'},
     },
 
     lootTable = {

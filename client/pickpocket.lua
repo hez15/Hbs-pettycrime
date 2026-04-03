@@ -64,6 +64,15 @@ local function pickpocketNpc(data)
     end
 
     -- Progress bar
+    local animDict = Config.Pickpocket.progressBar.animation.dict
+    local animClip = Config.Pickpocket.progressBar.animation.anim
+
+    -- Fallback animation if configured one doesn't exist
+    if not DoesAnimDictExist(animDict) then
+        animDict = 'mp_common'
+        animClip = 'givetake1_a'
+    end
+
     if lib.progressBar({
         duration = Config.Pickpocket.progressBar.duration,
         label = Config.Pickpocket.progressBar.label,
@@ -71,8 +80,8 @@ local function pickpocketNpc(data)
         canCancel = true,
         disable = {move = true, car = true, combat = true},
         anim = {
-            dict = Config.Pickpocket.progressBar.animation.dict,
-            clip = Config.Pickpocket.progressBar.animation.anim,
+            dict = animDict,
+            clip = animClip,
         },
     }) then
         local loot = RollLoot(Config.Pickpocket.lootTable)
