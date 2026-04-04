@@ -10,8 +10,8 @@ body { background: transparent; overflow: hidden; font-family: 'Segoe UI', Tahom
 *:focus { outline: none; }
 #game-container { display: none; position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; z-index: 9999; display: flex; align-items: center; justify-content: center; }
 #game-overlay { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); }
-#game-box { position: relative; z-index: 1; background: #1a1a2e; border: 2px solid #e94560; border-radius: 12px; padding: 24px; min-width: 360px; max-width: 500px; color: #eee; box-shadow: 0 0 40px rgba(233,69,96,0.3); }
-#game-title { text-align: center; font-size: 18px; font-weight: 700; color: #e94560; margin-bottom: 16px; text-transform: uppercase; letter-spacing: 2px; }
+#game-box { position: relative; z-index: 1; background: #1a1a2e; border: 2px solid #e35203; border-radius: 12px; padding: 24px; min-width: 360px; max-width: 500px; color: #eee; box-shadow: 0 0 40px rgba(227,82,3,0.3); }
+#game-title { text-align: center; font-size: 18px; font-weight: 700; color: #e35203; margin-bottom: 16px; text-transform: uppercase; letter-spacing: 2px; }
 #game-timer { text-align: center; font-size: 14px; color: #aaa; margin-bottom: 12px; }
 #game-area { min-height: 150px; display: flex; align-items: center; justify-content: center; flex-direction: column; }
 #game-hint { text-align: center; font-size: 13px; color: #888; margin-top: 12px; }
@@ -20,10 +20,10 @@ body { background: transparent; overflow: hidden; font-family: 'Segoe UI', Tahom
 /* ========== LOCKPICK ========== */
 .lockpick-pins { display: flex; gap: 16px; justify-content: center; align-items: flex-end; height: 160px; }
 .lockpick-pin { width: 36px; background: #16213e; border: 2px solid #0f3460; border-radius: 4px; height: 140px; position: relative; cursor: pointer; }
-.lockpick-pin .pin-slider { position: absolute; bottom: 0; left: 0; width: 100%; height: 30px; background: #e94560; border-radius: 2px; transition: bottom 0.1s; }
+.lockpick-pin .pin-slider { position: absolute; bottom: 0; left: 0; width: 100%; height: 30px; background: #e35203; border-radius: 2px; transition: bottom 0.1s; }
 .lockpick-pin .pin-target { position: absolute; left: -2px; width: calc(100% + 4px); height: 20px; background: rgba(0,230,118,0.25); border: 1px dashed #00e676; border-radius: 2px; }
 .lockpick-pin.locked .pin-slider { background: #00e676; }
-.lockpick-pin.active { border-color: #e94560; }
+.lockpick-pin.active { border-color: #e35203; }
 
 /* ========== WIRE CUT ========== */
 .wirecut-wires { display: flex; flex-direction: column; gap: 10px; width: 100%; }
@@ -37,24 +37,24 @@ body { background: transparent; overflow: hidden; font-family: 'Segoe UI', Tahom
 /* ========== QUICK GRAB ========== */
 .quickgrab-keys { display: flex; gap: 12px; justify-content: center; margin-bottom: 16px; }
 .quickgrab-key { width: 56px; height: 56px; background: #16213e; border: 2px solid #0f3460; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 24px; font-weight: 700; transition: all 0.15s; }
-.quickgrab-key.active { background: #e94560; border-color: #e94560; color: #fff; transform: scale(1.15); }
+.quickgrab-key.active { background: #e35203; border-color: #e35203; color: #fff; transform: scale(1.15); }
 .quickgrab-key.success { background: #00e676; border-color: #00e676; }
 .quickgrab-key.fail { background: #f44336; border-color: #f44336; }
 .quickgrab-progress { width: 100%; height: 6px; background: #16213e; border-radius: 3px; overflow: hidden; }
-.quickgrab-progress-bar { height: 100%; background: #e94560; transition: width 0.05s linear; }
+.quickgrab-progress-bar { height: 100%; background: #e35203; transition: width 0.05s linear; }
 
 /* ========== STEADY CUT ========== */
 .steadycut-container { width: 100%; height: 120px; position: relative; background: #16213e; border-radius: 8px; overflow: hidden; }
 .steadycut-zone { position: absolute; top: 0; height: 100%; background: rgba(0,230,118,0.2); border-left: 2px solid #00e676; border-right: 2px solid #00e676; }
-.steadycut-cursor { position: absolute; top: 0; width: 4px; height: 100%; background: #e94560; box-shadow: 0 0 10px #e94560; transition: left 0.05s; }
+.steadycut-cursor { position: absolute; top: 0; width: 4px; height: 100%; background: #e35203; box-shadow: 0 0 10px #e35203; transition: left 0.05s; }
 .steadycut-progress { width: 100%; height: 8px; background: #16213e; border-radius: 4px; margin-top: 12px; overflow: hidden; }
-.steadycut-progress-bar { height: 100%; background: linear-gradient(90deg, #e94560, #00e676); transition: width 0.1s; border-radius: 4px; }
+.steadycut-progress-bar { height: 100%; background: linear-gradient(90deg, #e35203, #00e676); transition: width 0.1s; border-radius: 4px; }
 
 /* ========== TUMBLER ========== */
 .tumbler-dial { width: 180px; height: 180px; border-radius: 50%; background: #16213e; border: 4px solid #0f3460; position: relative; margin: 0 auto; }
-.tumbler-notch { position: absolute; top: 8px; left: 50%; width: 4px; height: 20px; background: #e94560; transform-origin: 50% 82px; border-radius: 2px; }
+.tumbler-notch { position: absolute; top: 8px; left: 50%; width: 4px; height: 20px; background: #e35203; transform-origin: 50% 82px; border-radius: 2px; }
 .tumbler-marker { position: absolute; top: -4px; left: 50%; width: 3px; height: 16px; background: #00e676; transform: translateX(-50%); }
-.tumbler-display { text-align: center; font-size: 28px; font-weight: 700; font-family: 'Courier New', monospace; color: #e94560; margin-top: 16px; letter-spacing: 4px; }
+.tumbler-display { text-align: center; font-size: 28px; font-weight: 700; font-family: 'Courier New', monospace; color: #e35203; margin-top: 16px; letter-spacing: 4px; }
 .tumbler-combo { display: flex; gap: 8px; justify-content: center; margin-top: 8px; }
 .tumbler-combo span { width: 32px; height: 32px; background: #16213e; border: 2px solid #0f3460; border-radius: 4px; display: flex; align-items: center; justify-content: center; font-size: 16px; font-weight: 700; }
 .tumbler-combo span.found { border-color: #00e676; color: #00e676; }
@@ -62,23 +62,23 @@ body { background: transparent; overflow: hidden; font-family: 'Segoe UI', Tahom
 /* ========== MEMORY HACK ========== */
 .memory-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; max-width: 280px; margin: 0 auto; }
 .memory-cell { width: 80px; height: 80px; background: #16213e; border: 2px solid #0f3460; border-radius: 8px; cursor: pointer; transition: all 0.2s; display: flex; align-items: center; justify-content: center; font-size: 24px; }
-.memory-cell.flash { background: #e94560; border-color: #e94560; }
+.memory-cell.flash { background: #e35203; border-color: #e35203; }
 .memory-cell.success { background: #00e676; border-color: #00e676; }
 .memory-cell.fail { background: #f44336; border-color: #f44336; }
-.memory-cell:hover { border-color: #e94560; }
+.memory-cell:hover { border-color: #e35203; }
 .memory-round { text-align: center; font-size: 14px; color: #aaa; margin-bottom: 10px; }
 
 /* ========== TIMING BAR ========== */
 .timingbar-track { width: 100%; height: 40px; background: #16213e; border-radius: 8px; position: relative; overflow: hidden; }
 .timingbar-zone { position: absolute; top: 0; height: 100%; background: rgba(0,230,118,0.3); border-left: 2px solid #00e676; border-right: 2px solid #00e676; }
-.timingbar-needle { position: absolute; top: -4px; width: 4px; height: 48px; background: #e94560; box-shadow: 0 0 8px #e94560; border-radius: 2px; }
+.timingbar-needle { position: absolute; top: -4px; width: 4px; height: 48px; background: #e35203; box-shadow: 0 0 8px #e35203; border-radius: 2px; }
 .timingbar-instruction { text-align: center; font-size: 16px; margin-top: 16px; color: #aaa; }
 .timingbar-round { text-align: center; font-size: 13px; color: #666; margin-bottom: 8px; }
 
 /* ========== QUICK SNATCH ========== */
 .snatch-circle { width: 200px; height: 200px; border-radius: 50%; border: 4px solid #0f3460; position: relative; margin: 0 auto; }
 .snatch-target { position: absolute; width: 30px; height: 30px; background: rgba(0,230,118,0.4); border: 2px solid #00e676; border-radius: 50%; top: 50%; left: 50%; transform: translate(-50%, -50%); }
-.snatch-indicator { position: absolute; width: 16px; height: 16px; background: #e94560; border-radius: 50%; box-shadow: 0 0 12px #e94560; }
+.snatch-indicator { position: absolute; width: 16px; height: 16px; background: #e35203; border-radius: 50%; box-shadow: 0 0 12px #e35203; }
 .snatch-instruction { text-align: center; font-size: 16px; margin-top: 16px; color: #aaa; }
 
 /* ========== UNSCREW ========== */
@@ -86,7 +86,7 @@ body { background: transparent; overflow: hidden; font-family: 'Segoe UI', Tahom
 .unscrew-bolt { width: 120px; height: 120px; border-radius: 50%; background: #2a2a4a; border: 4px solid #555; margin: 0 auto; display: flex; align-items: center; justify-content: center; font-size: 40px; transition: transform 0.1s; }
 .unscrew-sequence { display: flex; gap: 8px; justify-content: center; margin-top: 16px; }
 .unscrew-key { width: 44px; height: 44px; background: #16213e; border: 2px solid #0f3460; border-radius: 6px; display: flex; align-items: center; justify-content: center; font-size: 18px; font-weight: 700; }
-.unscrew-key.next { border-color: #e94560; color: #e94560; }
+.unscrew-key.next { border-color: #e35203; color: #e35203; }
 .unscrew-key.done { border-color: #00e676; color: #00e676; }
 .unscrew-progress { width: 100%; height: 8px; background: #16213e; border-radius: 4px; margin-top: 12px; overflow: hidden; }
 .unscrew-progress-bar { height: 100%; background: #00e676; transition: width 0.15s; border-radius: 4px; }
@@ -94,11 +94,11 @@ body { background: transparent; overflow: hidden; font-family: 'Segoe UI', Tahom
 /* ========== POCKET SEARCH ========== */
 .pocket-silhouette { width: 200px; height: 280px; position: relative; margin: 0 auto; background: #16213e; border-radius: 20px 20px 8px 8px; border: 2px solid #0f3460; }
 .pocket-zone { position: absolute; width: 50px; height: 40px; border: 2px dashed #555; border-radius: 6px; cursor: pointer; transition: all 0.2s; display: flex; align-items: center; justify-content: center; font-size: 12px; color: #666; }
-.pocket-zone:hover { border-color: #e94560; background: rgba(233,69,96,0.15); }
+.pocket-zone:hover { border-color: #e35203; background: rgba(227,82,3,0.15); }
 .pocket-zone.target { animation: pocket-glow 1.5s ease-in-out infinite; }
 .pocket-zone.correct { border-color: #00e676; background: rgba(0,230,118,0.2); }
 .pocket-zone.wrong { border-color: #f44336; background: rgba(244,67,54,0.2); }
-@keyframes pocket-glow { 0%,100% { box-shadow: none; } 50% { box-shadow: 0 0 8px rgba(233,69,96,0.3); } }
+@keyframes pocket-glow { 0%,100% { box-shadow: none; } 50% { box-shadow: 0 0 8px rgba(227,82,3,0.3); } }
 .pocket-round { text-align: center; font-size: 13px; color: #aaa; margin-bottom: 10px; }
 </style>
 </head>
@@ -199,7 +199,7 @@ body { background: transparent; overflow: hidden; font-family: 'Segoe UI', Tahom
     // WIRE CUT (Copper) - Cut wires in correct order
     // ================================================================
     function startWireCut(config) {
-        const colors = ['#e94560', '#4ecdc4', '#ffe66d', '#a8e6cf', '#ff6b6b'];
+        const colors = ['#e35203', '#4ecdc4', '#ffe66d', '#a8e6cf', '#ff6b6b'];
         const names = ['Red', 'Teal', 'Yellow', 'Green', 'Pink'];
         const numWires = config.wires || 4;
         const timeLimit = config.timeLimit || 10000;
