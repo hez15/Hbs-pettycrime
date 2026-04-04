@@ -132,6 +132,7 @@ body { background: transparent; overflow: hidden; font-family: 'Segoe UI', Tahom
     let keyHandler = null;
     function handleKeydown(e) {
         if (e.key === 'Escape') { finish(false); return; }
+        if (!inputReady) return; // block stray keypresses during startup
         if (keyHandler) keyHandler(e);
     }
 
@@ -594,9 +595,8 @@ body { background: transparent; overflow: hidden; font-family: 'Segoe UI', Tahom
         let current = 0;
         let progress = 0;
         let rotation = 0;
-
         $title().textContent = 'UNSCREW';
-        $hint().textContent = 'Press the keys in rotation to unscrew';
+        $hint().textContent = 'Press W → D → S → A in rotation to unscrew';
 
         function render() {
             const nextKeys = [];
@@ -619,14 +619,15 @@ body { background: transparent; overflow: hidden; font-family: 'Segoe UI', Tahom
         keyHandler = (e) => {
             if (!gameActive) return;
             const key = e.key.toUpperCase();
+            // Only respond to W, A, S, D — ignore all other keys
+            if (!pattern.includes(key)) return;
             if (key === pattern[current % 4]) {
                 current++;
                 progress = (current / totalPresses) * 100;
                 rotation += 22.5;
                 if (current >= totalPresses) { finish(true); return; }
-            } else {
-                finish(false); return;
             }
+            // Wrong WASD key: don't fail, just don't advance (forgiving)
             render();
         };
     }
@@ -717,10 +718,14 @@ body { background: transparent; overflow: hidden; font-family: 'Segoe UI', Tahom
         pocketsearch: startPocketSearch,
     };
 
+    // Global input guard — blocks stray keypresses for 250ms after minigame opens
+    let inputReady = false;
+
     window.addEventListener('message', (event) => {
         const data = event.data;
         if (data.action === 'startMinigame') {
             cleanup();
+            inputReady = false;
             const gameFn = GAMES[data.game];
             if (!gameFn) { fetch(`https://${GetParentResourceName()}/minigameResult`, { method: 'POST', body: JSON.stringify({ success: false }) }); return; }
             currentGame = data.game;
@@ -732,6 +737,8 @@ body { background: transparent; overflow: hidden; font-family: 'Segoe UI', Tahom
             if (focusEl) { focusEl.setAttribute('tabindex', '-1'); focusEl.focus(); }
             document.addEventListener('keydown', handleKeydown);
             gameFn(data.config || {});
+            // Allow input after brief delay to eat stray keypresses from ox_target
+            setTimeout(() => { inputReady = true; }, 250);
         } else if (data.action === 'closeMinigame') {
             hide();
         }
