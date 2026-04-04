@@ -6,7 +6,8 @@
 <title>HBS Petty Crime Minigames</title>
 <style>
 * { margin: 0; padding: 0; box-sizing: border-box; }
-body { background: transparent; overflow: hidden; font-family: 'Segoe UI', Tahoma, sans-serif; user-select: none; }
+body { background: transparent; overflow: hidden; font-family: 'Segoe UI', Tahoma, sans-serif; user-select: none; outline: none; }
+*:focus { outline: none; }
 #game-container { display: none; position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; z-index: 9999; display: flex; align-items: center; justify-content: center; }
 #game-overlay { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); }
 #game-box { position: relative; z-index: 1; background: #1a1a2e; border: 2px solid #e94560; border-radius: 12px; padding: 24px; min-width: 360px; max-width: 500px; color: #eee; box-shadow: 0 0 40px rgba(233,69,96,0.3); }
@@ -724,6 +725,11 @@ body { background: transparent; overflow: hidden; font-family: 'Segoe UI', Tahom
             if (!gameFn) { fetch(`https://${GetParentResourceName()}/minigameResult`, { method: 'POST', body: JSON.stringify({ success: false }) }); return; }
             currentGame = data.game;
             show();
+            // Force keyboard focus so player doesn't have to click first
+            window.focus();
+            document.body.focus();
+            const focusEl = document.getElementById('game-box');
+            if (focusEl) { focusEl.setAttribute('tabindex', '-1'); focusEl.focus(); }
             document.addEventListener('keydown', handleKeydown);
             gameFn(data.config || {});
         } else if (data.action === 'closeMinigame') {
