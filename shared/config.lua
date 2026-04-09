@@ -387,11 +387,6 @@ Config.Pickpocket = {
     dispatchCode = '10-99',
     dispatchMessage = 'Pickpocket Reported',
 
-    skillcheck = {
-        difficulty = {'easy', 'medium'},
-        input = {'w', 'a', 's', 'd'},
-    },
-
     progressBar = {
         duration = 4000,
         label = 'Reaching into pocket...',
@@ -405,12 +400,21 @@ Config.Pickpocket = {
         {item = nil,              chance = 25},  -- nothing
     },
 
-    -- Ped types to exclude from pickpocketing (cops, military, etc.)
-    excludedPedTypes = {6, 27, 29},  -- cop, swat, military
-
     -- NPC reaction on skillcheck fail
     failReaction = {
         aggressiveChance = 50,  -- % chance NPC fights back (otherwise flees)
+    },
+
+    -- Zone-based locations with spawned NPCs
+    locations = {
+        {coords = vec4(-246.47, -264.18, 36.17, 205.0),  pedModel = 'a_m_y_business_02', label = 'Legion Square'},
+        {coords = vec4( 195.17, -935.19, 30.69, 145.0),  pedModel = 'a_f_y_tourist_01',  label = 'Pillbox Hill'},
+        {coords = vec4(-1044.87, -2739.88, 13.95, 330.0), pedModel = 'a_m_m_soucent_02', label = 'Airport'},
+        {coords = vec4( -1222.08, -906.42, 12.33, 30.0), pedModel = 'a_f_y_hipster_02',  label = 'Del Perro Pier'},
+        {coords = vec4( 307.81, -763.36, 29.27, 250.0),  pedModel = 'a_m_y_downtown_01', label = 'Mission Row'},
+        {coords = vec4( -330.27, -10.71, 46.33, 160.0),  pedModel = 'a_m_y_genstreet_01', label = 'Burton'},
+        {coords = vec4( 128.09, -1710.77, 29.29, 35.0),  pedModel = 'a_f_m_downtown_01', label = 'Davis'},
+        {coords = vec4( -1384.59, -587.02, 30.22, 120.0), pedModel = 'a_m_y_beachvesp_01', label = 'Morningwood'},
     },
 }
 
